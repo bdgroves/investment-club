@@ -1179,6 +1179,7 @@ function saveIdeaEdit(p) {
       oldV = String(oldV === null || oldV === undefined ? '' : oldV).trim();
       const newV = String(incoming[k] === null || incoming[k] === undefined ? '' : incoming[k]).replace(/\r/g, '').trim().slice(0, 6000);
       if (oldV === newV) return;
+      if (k === 'date' && !/^\d{4}-\d{2}-\d{2}$/.test(newV)) return;
       sheet.getRange(s.row, HEADERS.indexOf(FIELDS.filter(function (f) { return f.key === k; })[0].header) + 1).setValue(cellSafe_(newV));
       if (LONG_FIELDS.indexOf(k) !== -1) long.push({ label: label, text: newV });
       else short.push(label + ' ' + (oldV || '(blank)') + ' → ' + (newV || '(blank)'));

@@ -116,7 +116,7 @@ function loadTradesFromSheet(callback) {
   };
 
   script = document.createElement('script');
-  script.src = SHEET_URL + '?callback=' + cbName + '&t=' + Date.now();
+  script.src = SHEET_URL + '?key=' + encodeURIComponent(reviewKey()) + '&callback=' + cbName + '&t=' + Date.now();
   script.onerror = function () {
     clearTimeout(timeout);
     cleanup();

@@ -282,7 +282,7 @@
           <span class="card-ticker">${esc(t.ticker)}</span>
           <div class="card-meta">
             ${t.stock ? `<span style="color:var(--fog);">${esc(t.stock)}</span>` : ''}
-            <span>📅 ${t.date}</span>
+            <span>📅 ${esc(t.date)}</span>
             <span>👤 ${esc(t.member)}</span>
             ${t.sector ? `<span style="color:var(--mist);">${esc(t.sector)}</span>` : ''}
           </div>

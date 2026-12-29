@@ -115,6 +115,9 @@ function doGet(e) {
     }
   }
 
+  // The full list is for the Review Desk only (it needs the committee key).
+  // Members see ideas through the 'ideas' action, which shows less.
+  if (!committeeKeyOk_(e)) return reply({ error: 'Not available.' }, e);
   const sheet = getSheet();
   const rows = sheet.getDataRange().getValues();
   let trades = [];
@@ -170,6 +173,7 @@ function appendTrade(t) {
   const row = FIELDS.map(function (f) {
     if (f.key === 'id')        return id;
     if (f.key === 'timestamp') return now;
+    if (f.key === 'date')      return /^\d{4}-\d{2}-\d{2}$/.test(String(t.date || '')) ? String(t.date) : now.slice(0, 10);
     if (f.key === 'ticker')    return cellSafe_(String(t.ticker || '').toUpperCase().replace(/[^A-Z0-9.\-]/g, '').slice(0, 10));
     if (f.key === 'status')    return 'pending';
     if (f.key === 'notes')     return '';

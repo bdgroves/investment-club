@@ -226,3 +226,5 @@ Sheets ran, so for a short time the public ideas page could show edit codes and 
 Fix: `cellSafe_()` in Code.gs puts an apostrophe in front of any website or email text that starts
 with = + - @, on every write. The server now sets Status/Notes on new ideas, and edit codes from the
 site must be 24+ hex. Joel's BE edit code was replaced; the December codes had already expired.
+Also in V26: the plain trade-list GET (no action) now needs the committee key (only the hidden Review
+Desk used it); the Date field must be YYYY-MM-DD.
