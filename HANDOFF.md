@@ -218,3 +218,11 @@ Handing this to the club? Two levels:
 - [ ] Confirm the loop end-to-end: submit a test trade → it lands in the sheet and the meeting doc → shows on the review desk → `previewIdeasEmail` and `previewMeetingBrief` arrive → synthesis returns and logs
 
 Once the last box is checked, the builder can walk away and nothing breaks. That's the whole point.
+
+## Dec 29, 2026: formula-injection probe (fixed in V26)
+Someone outside the club submitted two "pentest-3851" ideas (PRB3851, PRB3852) and a comment on Joel's BE.
+PRB3852's thesis was a Sheets formula (`=TEXTJOIN(...)` over the Edit Links and Members tabs), which
+Sheets ran, so for a short time the public ideas page could show edit codes and member names/emails.
+Fix: `cellSafe_()` in Code.gs puts an apostrophe in front of any website or email text that starts
+with = + - @, on every write. The server now sets Status/Notes on new ideas, and edit codes from the
+site must be 24+ hex. Joel's BE edit code was replaced; the December codes had already expired.

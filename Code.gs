@@ -150,16 +150,30 @@ function doPost(e) {
 }
 
 /* ---------- helpers ---------- */
+// Text from the website must never become a spreadsheet formula. A value that
+// starts with = + - @ (other than a plain number) gets a leading apostrophe,
+// which Sheets stores as text and doesn't show. (Dec 29, 2026: a "pentest"
+// submission used =TEXTJOIN(...) to copy the Edit Links and Members tabs.)
+function cellSafe_(v) {
+  if (typeof v !== 'string') return v;
+  const s = v.replace(/^[\t\r\n]+/, '');
+  if (/^[=+\-@]/.test(s) && !/^[-+]?\d+(\.\d+)?$/.test(s.trim())) return "'" + s;
+  return s;
+}
+
 function appendTrade(t) {
   const sheet = getSheet();
   const now = new Date().toISOString();
+  // The server picks the ID, status and notes; the website can't.
+  const id = /^\d{10,16}$/.test(String(t.id || '')) ? String(t.id) : String(Date.now());
+  t.id = id;
   const row = FIELDS.map(function (f) {
-    if (f.key === 'id')        return t.id || now;
+    if (f.key === 'id')        return id;
     if (f.key === 'timestamp') return now;
-    if (f.key === 'ticker')    return String(t.ticker || '').toUpperCase();
-    if (f.key === 'status')    return t.status || 'pending';
-    if (f.key === 'notes')     return t.notes || '';
-    return String(t[f.key] || '').slice(0, 6000);   // a journal, not a book
+    if (f.key === 'ticker')    return cellSafe_(String(t.ticker || '').toUpperCase().replace(/[^A-Z0-9.\-]/g, '').slice(0, 10));
+    if (f.key === 'status')    return 'pending';
+    if (f.key === 'notes')     return '';
+    return cellSafe_(String(t[f.key] || '').slice(0, 6000));   // a journal, not a book
   });
   sheet.appendRow(row);
 
@@ -187,8 +201,8 @@ function updateDecision(id, status, notes) {
   const notesCol  = HEADERS.indexOf('Notes') + 1;
   for (let i = 1; i < data.length; i++) {
     if (String(data[i][0]) === String(id)) {   // column A = ID
-      sheet.getRange(i + 1, statusCol).setValue(status);
-      sheet.getRange(i + 1, notesCol).setValue(notes || '');
+      sheet.getRange(i + 1, statusCol).setValue(cellSafe_(String(status || '')));
+      sheet.getRange(i + 1, notesCol).setValue(cellSafe_(String(notes || '')));
       return;
     }
   }

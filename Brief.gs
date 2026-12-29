@@ -650,7 +650,7 @@ function addWebComment(p) {
     const meeting = targetMeeting_();
     const idea = cycleIdeas_(meeting).filter(function (t) { return String(t.id) === String(p.id); })[0] || null;
     getCommentsSheet_().appendRow([new Date(), dateKey_(meeting), idea ? String(idea.id) : '', idea ? String(idea.ticker).toUpperCase() : '',
-                                   name, text, 'website', '']);
+                                   cellSafe_(name), cellSafe_(text), 'website', '']);
     const info = findMeetingDoc_(meeting);
     if (info) { try { insertCommentIntoDoc_(info, idea, name, 'via website', text); } catch (e) { console.error('Doc insert failed: ' + e); } }
     cache.remove('ideas_web');
@@ -728,7 +728,7 @@ function syncEmailReplies() {
       const who = memberNameFor_(email) || from.replace(/<[^>]*>/, '').replace(/"/g, '').trim() || email;
       const idea = guessIdea_(text, ideas);
       sheet.appendRow([m.getDate(), dateKey_(meeting), idea ? String(idea.id) : '', idea ? String(idea.ticker).toUpperCase() : '',
-                       who, text, 'email', m.getId()]);
+                       cellSafe_(who), cellSafe_(text), 'email', m.getId()]);
       seen[m.getId()] = true;
       if (info) { try { insertCommentIntoDoc_(info, idea, who, 'by email', text); } catch (e) { console.error('Doc insert failed: ' + e); } }
       added++;
@@ -888,7 +888,7 @@ function collectDecisionReplies_(meeting) {
       if (!email || email === owner) return;
       const text = cleanReply_(m.getPlainBody());
       if (text.length < 2) return;
-      sheet.appendRow([m.getDate(), key, memberNameFor_(email) || from.replace(/<[^>]*>/, '').replace(/"/g, '').trim(), text, m.getId()]);
+      sheet.appendRow([m.getDate(), key, cellSafe_(memberNameFor_(email) || from.replace(/<[^>]*>/, '').replace(/"/g, '').trim()), cellSafe_(text), m.getId()]);
       seen[m.getId()] = true;
     });
   });
@@ -955,7 +955,7 @@ function sendDecisionsSummary_(opts) {
         const dec = String(d.decision || '');
         const status = /bought|approved/i.test(dec) ? 'approved' : /watch/i.test(dec) ? 'watch' : /pass/i.test(dec) ? 'pass' : data[i][statusCol - 1];
         sheet.getRange(i + 1, statusCol).setValue(status);
-        sheet.getRange(i + 1, notesCol).setValue(when + ' meeting: ' + dec + (d.details ? ' (' + d.details + ')' : ''));
+        sheet.getRange(i + 1, notesCol).setValue(cellSafe_(when + ' meeting: ' + dec + (d.details ? ' (' + d.details + ')' : '')));
       }
     });
   }
@@ -1086,11 +1086,12 @@ function memberEmailForName_(name) {
 // Called from Code.gs appendTrade after a new submission is saved.
 // The site makes the code (so it can show the link at once); else we do.
 function onNewSubmission_(t) {
-  const code = /^[a-z0-9]{16,40}$/i.test(String(t.editCode || '')) ? String(t.editCode) : newEditCode_();
+  // Only a long random code from the site (hex, as app.js makes it), else ours.
+  const code = /^[a-f0-9]{24,40}$/.test(String(t.editCode || '')) ? String(t.editCode) : newEditCode_();
   const sh = getEditSheet_();
   const exists = editRows_().some(function (r) { return r.code === code; });
   if (exists) return;
-  sh.appendRow([String(t.id), String(t.ticker || '').toUpperCase(), String(t.member || ''), code, new Date(), '', '', '', 0]);
+  sh.appendRow([String(t.id), cellSafe_(String(t.ticker || '').toUpperCase()), cellSafe_(String(t.member || '')), code, new Date(), '', '', '', 0]);
   const row = sh.getLastRow();
   try {
     const sentTo = sendEditLinkEmail_(t, code, false);
@@ -1178,7 +1179,7 @@ function saveIdeaEdit(p) {
       oldV = String(oldV === null || oldV === undefined ? '' : oldV).trim();
       const newV = String(incoming[k] === null || incoming[k] === undefined ? '' : incoming[k]).replace(/\r/g, '').trim().slice(0, 6000);
       if (oldV === newV) return;
-      sheet.getRange(s.row, HEADERS.indexOf(FIELDS.filter(function (f) { return f.key === k; })[0].header) + 1).setValue(newV);
+      sheet.getRange(s.row, HEADERS.indexOf(FIELDS.filter(function (f) { return f.key === k; })[0].header) + 1).setValue(cellSafe_(newV));
       if (LONG_FIELDS.indexOf(k) !== -1) long.push({ label: label, text: newV });
       else short.push(label + ' ' + (oldV || '(blank)') + ' → ' + (newV || '(blank)'));
     });
